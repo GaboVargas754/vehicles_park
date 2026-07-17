@@ -1,0 +1,20 @@
+Options -Indexes
+RewriteEngine On
+
+# Los instaladores viajan en el paquete para uso por SSH, pero no son públicos.
+RewriteRule ^(?:bin|database)(?:/|$) - [F,L,NC]
+
+# La API siempre se atiende con PHP.
+RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
+
+# Los archivos compilados se sirven directamente.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Fallback de React Router.
+RewriteRule ^ index.html [L]
+
+<FilesMatch "(^\.env|config\.php$|composer\.(json|lock)$|package.*|pnpm.*|\.(sql|md|lock|log)$)">
+  Require all denied
+</FilesMatch>

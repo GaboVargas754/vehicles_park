@@ -1,0 +1,13 @@
+import { Car, Search, UserRound } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+import { active, toSearchText, vehicleStatusLabel } from '../lib/utils';
+import { EmptyState, PageHeader, StatusBadge } from '../components/ui';
+
+export default function SearchResults(){
+  const {data}=useApp();const [params]=useSearchParams();const navigate=useNavigate();const query=(params.get('q')||'').toLocaleLowerCase('es-MX');
+  const vehicles=active(data.vehicles).filter(row=>[row.assetCode,row.plates,row.vin,row.economicNumber].some(value=>String(value||'').toLocaleLowerCase('es-MX').includes(query)));
+  const operators=active(data.operators).filter(row=>toSearchText(row).includes(query));
+  const crews=active(data.crews).filter(row=>toSearchText(row).includes(query));
+  return <><PageHeader eyebrow="BÚSQUEDA GLOBAL" title={`Resultados para “${params.get('q')||''}”`} description={`${vehicles.length+operators.length+crews.length} coincidencias encontradas.`}/>{!vehicles.length&&!operators.length&&!crews.length?<EmptyState message="Intenta con un código, placa, VIN, número económico, cuadrilla o persona diferente."/>:<div className="search-groups">{vehicles.length>0&&<section><h2>Vehículos <span>{vehicles.length}</span></h2>{vehicles.map(row=><button key={row.id} onClick={()=>navigate(`/vehiculos/${row.id}`)}><span className="search-result-icon"><Car/></span><span><strong>{row.assetCode} · {row.brand||'Sin marca'} {row.model}</strong><small>{row.plates||'Sin placas'} · {row.vin||'Sin VIN'}</small></span><StatusBadge tone={row.status==='active'?'green':row.status==='out_of_service'?'red':'yellow'}>{vehicleStatusLabel[row.status]}</StatusBadge></button>)}</section>}{operators.length>0&&<section><h2>Personal <span>{operators.length}</span></h2>{operators.map(row=><button key={row.id} onClick={()=>navigate('/operadores')}><span className="search-result-icon"><UserRound/></span><span><strong>{row.name}</strong><small>{row.licenseNumber||'Licencia por validar'} · {row.project}</small></span><StatusBadge tone={row.status==='active'?'green':'yellow'}>{row.status==='active'?'Activo':'No activo'}</StatusBadge></button>)}</section>}{crews.length>0&&<section><h2>Cuadrillas <span>{crews.length}</span></h2>{crews.map(row=><button key={row.id} onClick={()=>navigate('/cuadrillas')}><span className="search-result-icon"><UserRound/></span><span><strong>{row.number} · {row.concept}</strong><small>{row.project} · {row.zone}</small></span><StatusBadge tone={row.status==='active'?'green':'gray'}>{row.status==='active'?'Activa':'Inactiva'}</StatusBadge></button>)}</section>}</div>}</>;
+}

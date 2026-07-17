@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+
+# Nunca exponer código fuente, instaladores, respaldos o artefactos internos.
+RewriteRule ^(?:bin|database|examples|node_modules|release|src|tests)(?:/|$) - [F,L,NC]
+RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ dist/index.html [L]
+
+<FilesMatch "(^\.env|config\.php$|composer\.(json|lock)$|package.*|pnpm.*|\.(sql|md|lock|log)$)">
+  Require all denied
+</FilesMatch>
